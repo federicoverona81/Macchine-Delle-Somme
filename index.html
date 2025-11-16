@@ -476,7 +476,7 @@
 
       numbers.forEach((obj, position) => {
         const v = obj.value;
-        const m = Math.floor(v / 1000);                // sempre 0 per 0-999, ma pronto
+        const m = Math.floor(v / 1000);                // sempre 0 per 0-999 (placeholder per future estensioni)
         const h = Math.floor((v % 1000) / 100);
         const t = Math.floor((v % 100) / 10);
         const u = v % 10;
@@ -486,10 +486,15 @@
         digitsT.push(t);
         digitsU.push(u);
 
-        mCells[position].textContent = m || '';
-        hCells[position].textContent = h || '';
-        tCells[position].textContent = t || '';
-        uCells[position].textContent = u;
+        // ---- FIX visibilità degli 0 interni negli addendi ----
+        const showHundreds = v >= 100; // se il numero ha 3 cifre, mostra anche 0 nelle centinaia
+        const showTens     = v >= 10;  // se il numero ha 2+ cifre, mostra anche 0 nelle decine
+
+        mCells[position].textContent = '';                         // migliaia non usata qui
+        hCells[position].textContent = showHundreds ? String(h) : '';
+        tCells[position].textContent = showTens     ? String(t) : '';
+        uCells[position].textContent = String(u);                  // unità sempre visibili
+        // ------------------------------------------------------
       });
 
       // segno + sull’ULTIMO addendo
@@ -577,63 +582,60 @@
     }
 
     function doStep3(){
-  if (!step2Done){
-    doStep2();
-    if (!step2Done) return;
-  }
+      if (!step2Done){
+        doStep2();
+        if (!step2Done) return;
+      }
 
-  // somma delle centinaia + riporto dalle decine
-  const sumHundredsRaw = digitsH.reduce((s,v)=>s+v,0) + carryFromTens;
-  const carryToThousands = Math.floor(sumHundredsRaw / 10);
-  const hundredsDigit = sumHundredsRaw % 10;
+      // somma delle centinaia + riporto dalle decine
+      const sumHundredsRaw = digitsH.reduce((s,v)=>s+v,0) + carryFromTens;
+      const carryToThousands = Math.floor(sumHundredsRaw / 10);
+      const hundredsDigit = sumHundredsRaw % 10;
 
-  // calcolo il totale per avere tutte le cifre del risultato
-  const total = numbers.reduce((sum, obj) => sum + obj.value, 0);
-  const mDigit = Math.floor(total / 1000);              // migliaia
-  const hDigit = Math.floor((total % 1000) / 100);      // centinaia
-  const tDigit = Math.floor((total % 100) / 10);        // decine
-  const uDigit = total % 10;                            // unità
+      // calcolo il totale per avere tutte le cifre del risultato
+      const total = numbers.reduce((sum, obj) => sum + obj.value, 0);
+      const mDigit = Math.floor(total / 1000);              // migliaia
+      const hDigit = Math.floor((total % 1000) / 100);      // centinaia
+      const tDigit = Math.floor((total % 100) / 10);        // decine
+      const uDigit = total % 10;                            // unità
 
-  clearHighlights();
+      clearHighlights();
 
-  // evidenzio le centinaia usate nel calcolo
-  numbers.forEach((obj,pos)=>{
-    if (digitsH[pos] > 0) hCells[pos].classList.add('highlight');
-  });
-  hR.classList.add('highlight');
-  tR.classList.add('highlight');
-  uR.classList.add('highlight');
+      // evidenzio le centinaia usate nel calcolo
+      numbers.forEach((obj,pos)=>{
+        if (digitsH[pos] > 0) hCells[pos].classList.add('highlight');
+      });
+      hR.classList.add('highlight');
+      tR.classList.add('highlight');
+      uR.classList.add('highlight');
 
-  // 👉 VISUALIZZAZIONE RISULTATO:
-  // se ci sono le migliaia, mostro anche gli 0 "interni" (es. 1012 -> 1 0 1 2)
-  if (mDigit > 0){
-    mR.textContent = mDigit;
-    hR.textContent = hDigit;   // può essere anche 0, ma lo mostro
-    tR.textContent = tDigit;   // idem
-  } else {
-    // nessuna migliaia: tolgo solo gli zeri iniziali a sinistra
-    mR.textContent = '';
-    hR.textContent = hDigit || '';
-    tR.textContent = tDigit || '';
-  }
-  uR.textContent = uDigit;
+      // visualizzazione risultato (mantiene gli 0 interni)
+      if (mDigit > 0){
+        mR.textContent = mDigit;
+        hR.textContent = hDigit;
+        tR.textContent = tDigit;
+      } else {
+        mR.textContent = '';
+        hR.textContent = hDigit || '';
+        tR.textContent = tDigit || '';
+      }
+      uR.textContent = uDigit;
 
-  // gestisco il nuovo riporto verso le migliaia
-  if (carryToThousands > 0){
-    carryM.textContent = carryToThousands;
-    carryM.classList.add('highlight');
-    msg.textContent =
-      `${digitsH.join(' + ')} + ${carryFromTens} (di riporto) = ${sumHundredsRaw}. ` +
-      `Scrivo ${hundredsDigit} nelle centinaia e porto ${carryToThousands} nelle migliaia.`;
-  } else {
-    msg.textContent =
-      `${digitsH.join(' + ')} + ${carryFromTens} (di riporto) = ${sumHundredsRaw}. ` +
-      `Scrivo ${hundredsDigit} nelle centinaia e non porto niente.`;
-  }
+      // riporto verso le migliaia
+      if (carryToThousands > 0){
+        carryM.textContent = carryToThousands;
+        carryM.classList.add('highlight');
+        msg.textContent =
+          `${digitsH.join(' + ')} + ${carryFromTens} (di riporto) = ${sumHundredsRaw}. ` +
+          `Scrivo ${hundredsDigit} nelle centinaia e porto ${carryToThousands} nelle migliaia.`;
+      } else {
+        msg.textContent =
+          `${digitsH.join(' + ')} + ${carryFromTens} (di riporto) = ${sumHundredsRaw}. ` +
+          `Scrivo ${hundredsDigit} nelle centinaia e non porto niente.`;
+      }
 
-  step3Done = true;
-}
-
+      step3Done = true;
+    }
 
     function doStep4(){
       if (!step3Done){
