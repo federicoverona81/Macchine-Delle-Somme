@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>Macchina delle Somme - Stutorial Kids</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body{
+      margin:0;
+      font-family:system-ui, sans-serif;
+      background:#fffbe6;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+    }
+    .app{
+      background:#ffffff;
+      border-radius:20px;
+      padding:24px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.15);
+      max-width:680px;
+      width:100%;
+      text-align:center;
+    }
+    h1{
+      margin:0 0 8px;
+      color:#ff7b00;
+      font-size:1.8rem;
+    }
+    .subtitle{
+      font-size:0.9rem;
+      color:#555;
+      margin-bottom:14px;
+    }
+    .inputs{
+      display:flex;
+      justify-content:center;
+      gap:6px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+      align-items:center;
+    }
+    input[type="number"]{
+      width:80px;
+      padding:6px 8px;
+      border-radius:10px;
+      border:2px solid #ffd54f;
+      font-size:1rem;
+      text-align:center;
+      background:#fffdf3;
+    }
+    .plus-inline{
+      font-weight:700;
+      font-size:1.1rem;
+    }
+
+    .btn{
+      padding:8px 14px;
+      border-radius:999px;
+      border:none;
+      font-weight:700;
+      cursor:pointer;
+      font-size:0.95rem;
+      color:#fff;
+    }
+    .btn:disabled{
+      opacity:0.6;
+      cursor:not-allowed;
+    }
+
+    /* colori pulsanti */
+    .btn-random{           /* azzurro */
+      background:#90caf9;
+      color:#0d47a1;
+    }
+    .btn-showcol{          /* verde tenue */
+      background:#a5d6a7;
+      color:#1b5e20;
+    }
+    .btn-step1{            /* giallo pastello */
+      background:#ffe082;
+      color:#6d4c00;
+    }
+    .btn-step2{            /* arancio pastello */
+      background:#ffcc80;
+      color:#6d4c00;
+    }
+    .btn-step3{            /* rosso pesca */
+      background:#ffab91;
+      color:#5d4037;
+    }
+    .btn-step4{            /* viola lavanda */
+      background:#ce93d8;
+      color:#4a148c;
+    }
+
+    .horizontal{
+      font-size:1.4rem;
+      margin:12px 0;
+    }
+
+    .steps{
+      margin-top:10px;
+      display:flex;
+      justify-content:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .steps-top{
+      margin-bottom:4px;
+    }
+
+    .columns-wrapper{
+      margin-top:8px;
+    }
+    .label{
+      font-size:0.9rem;
+      color:#777;
+      margin-bottom:4px;
+    }
+    /* M | C | D | U | segno */
+    .columns{
+      display:inline-grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr auto;
+      gap:4px;
+      padding:10px 14px;
+      border-radius:16px;
+      background:#fff8e1;
+    }
+    .cell{
+      width:40px;
+      height:32px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:1.4rem;
+      border-radius:6px;
+    }
+
+    /* riporti: cerchi rossi */
+    .carry-row.cell{
+      width:26px;
+      height:26px;
+      border-radius:50%;
+      background:#ffebee;
+      color:#b71c1c;
+      font-size:1rem;
+    }
+    .carry-row.sign{
+      background:transparent;
+    }
+
+    /* addendi: sfondo giallino */
+    .add-row.cell{
+      background:#ffecb3;
+    }
+
+    /* risultato: verde */
+    .result-row.cell{
+      background:#c8e6c9;
+      color:#1b5e20;
+    }
+
+    .sign{
+      width:24px;
+      font-weight:700;
+      color:#555;
+      background:transparent;
+    }
+    .result-row.sign{
+      color:#1b5e20;
+    }
+
+    /* linea blu sotto gli addendi (sulla riga del risultato) */
+    .result-row.cell,
+    .result-row.sign{
+      border-top:2px solid #1e88e5;
+      margin-top:2px;
+    }
+
+    .highlight{
+      box-shadow:0 0 0 2px #ffca28 inset;
+    }
+    .msg{
+      margin-top:10px;
+      min-height:2.4rem;
+      font-size:0.98rem;
+    }
+    .warning{
+      color:#c62828;
+      font-weight:600;
+    }
+    .hint{
+      margin-top:6px;
+      font-size:0.8rem;
+      color:#777;
+    }
+
+    /* --- SIDE PANEL PER PLAYLIST YOUTUBE --- */
+    .side-panel{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:6px;
+      margin-top:12px;
+    }
+
+    .side-btn{
+      background:#ffc107;
+      color:#5d3d00;
+      padding:10px 12px;
+      border-radius:10px;
+      font-size:0.85rem;
+      font-weight:700;
+      text-decoration:none;
+      box-shadow:0 2px 6px rgba(0,0,0,0.2);
+      display:inline-block;
+      transition:0.15s;
+      max-width:130px;
+      text-align:center;
+    }
+    .side-btn:hover{
+      background:#ffb300;
+      transform:scale(1.05);
+    }
+
+    .side-arrow{
+      font-size:1.6rem;
+      display:none; /* nascosta su mobile */
+    }
+
+    @keyframes arrow-bounce {
+      0%   { transform:translateY(0); }
+      100% { transform:translateY(6px); }
+    }
+
+    @media (min-width: 900px){
+      .side-panel{
+        position:fixed;
+        right:320px;
+        top:260px;  /* alza/abbassa il pannello qui */
+        flex-direction:column;
+      }
+      .side-arrow{
+        display:block;
+        animation:arrow-bounce 0.7s infinite alternate;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pannello laterale con freccia e pulsante playlist -->
+  <div class="side-panel">
+    <div class="side-arrow">⬇️</div>
+    <a href="https://www.youtube.com/playlist?list=PL9jNyRdpSDAG-gdrowJI8V9vTdNpGv3Ac"
+       target="_blank"
+       class="side-btn">
+       Guarda altri video<br>di matematica
+    </a>
+  </div>
+
+  <div class="app">
+    <h1>Macchina delle Somme</h1>
+    <div class="subtitle">
+      Inserisci da 2 a 4 numeri (0–999) e guarda la somma in colonna, passo per passo!
+    </div>
+
+    <div class="inputs">
+      <input id="n1" type="number" min="0" max="999" value="99">
+      <span class="plus-inline">+</span>
+      <input id="n2" type="number" min="0" max="999" value="83">
+      <span class="plus-inline">+</span>
+      <input id="n3" type="number" min="0" max="999" placeholder="">
+      <span class="plus-inline">+</span>
+      <input id="n4" type="number" min="0" max="999" placeholder="">
+    </div>
+
+    <!-- riga 1: preparazione -->
+    <div class="steps steps-top">
+      <button class="btn btn-random"  id="randomBtn">Somma casuale</button>
+      <button class="btn btn-showcol" id="showColBtn">Mostra in colonna</button>
+    </div>
+
+    <!-- riga 2: passi -->
+    <div class="steps steps-bottom">
+      <button class="btn btn-step1" id="step1Btn">Mostra passo 1</button>
+      <button class="btn btn-step2" id="step2Btn">Mostra passo 2</button>
+      <button class="btn btn-step3" id="step3Btn">Mostra passo 3</button>
+      <button class="btn btn-step4" id="step4Btn">Mostra passo 4</button>
+    </div>
+
+    <div class="horizontal" id="horizontalSum">99 + 83 = ?</div>
+
+    <div class="columns-wrapper">
+      <div class="label">In colonna:</div>
+      <div class="columns">
+        <!-- riporti M C D U -->
+        <div class="carry-row cell" id="carryM"></div>
+        <div class="carry-row cell" id="carryH"></div>
+        <div class="carry-row cell" id="carryT"></div>
+        <div class="carry-row cell" id="carryU"></div>
+        <div class="carry-row sign"></div>
+
+        <!-- addendo 1 -->
+        <div class="add-row cell" id="m1"></div>
+        <div class="add-row cell" id="h1"></div>
+        <div class="add-row cell" id="t1"></div>
+        <div class="add-row cell" id="u1"></div>
+        <div class="sign" id="s1"></div>
+
+        <!-- addendo 2 -->
+        <div class="add-row cell" id="m2"></div>
+        <div class="add-row cell" id="h2"></div>
+        <div class="add-row cell" id="t2"></div>
+        <div class="add-row cell" id="u2"></div>
+        <div class="sign" id="s2"></div>
+
+        <!-- addendo 3 -->
+        <div class="add-row cell" id="m3"></div>
+        <div class="add-row cell" id="h3"></div>
+        <div class="add-row cell" id="t3"></div>
+        <div class="add-row cell" id="u3"></div>
+        <div class="sign" id="s3"></div>
+
+        <!-- addendo 4 -->
+        <div class="add-row cell" id="m4"></div>
+        <div class="add-row cell" id="h4"></div>
+        <div class="add-row cell" id="t4"></div>
+        <div class="add-row cell" id="u4"></div>
+        <div class="sign" id="s4"></div>
+
+        <!-- risultato -->
+        <div class="result-row cell" id="mR"></div>
+        <div class="result-row cell" id="hR"></div>
+        <div class="result-row cell" id="tR"></div>
+        <div class="result-row cell" id="uR"></div>
+        <div class="result-row sign">=</div>
+      </div>
+    </div>
+
+    <div class="msg" id="msg"></div>
+    <div class="hint">Lascia vuoti i campi che non ti servono (ma usa almeno due numeri).</div>
+  </div>
+
+  <script>
+    const inputs = [
+      document.getElementById('n1'),
+      document.getElementById('n2'),
+      document.getElementById('n3'),
+      document.getElementById('n4')
+    ];
+
+    const randomBtn  = document.getElementById('randomBtn');
+    const showColBtn = document.getElementById('showColBtn');
+    const step1Btn   = document.getElementById('step1Btn');
+    const step2Btn   = document.getElementById('step2Btn');
+    const step3Btn   = document.getElementById('step3Btn');
+    const step4Btn   = document.getElementById('step4Btn');
+
+    const horizontalSum = document.getElementById('horizontalSum');
+
+    const carryM = document.getElementById('carryM');
+    const carryH = document.getElementById('carryH');
+    const carryT = document.getElementById('carryT');
+    const carryU = document.getElementById('carryU');
+
+    const mCells = [
+      document.getElementById('m1'),
+      document.getElementById('m2'),
+      document.getElementById('m3'),
+      document.getElementById('m4')
+    ];
+    const hCells = [
+      document.getElementById('h1'),
+      document.getElementById('h2'),
+      document.getElementById('h3'),
+      document.getElementById('h4')
+    ];
+    const tCells = [
+      document.getElementById('t1'),
+      document.getElementById('t2'),
+      document.getElementById('t3'),
+      document.getElementById('t4')
+    ];
+    const uCells = [
+      document.getElementById('u1'),
+      document.getElementById('u2'),
+      document.getElementById('u3'),
+      document.getElementById('u4')
+    ];
+    const signCells = [
+      document.getElementById('s1'),
+      document.getElementById('s2'),
+      document.getElementById('s3'),
+      document.getElementById('s4')
+    ];
+
+    const mR = document.getElementById('mR');
+    const hR = document.getElementById('hR');
+    const tR = document.getElementById('tR');
+    const uR = document.getElementById('uR');
+
+    const msg = document.getElementById('msg');
+
+    let numbers = [];      // addendi attivi
+    let digitsM = [], digitsH = [], digitsT = [], digitsU = [];
+    let carryFromUnits = 0;
+    let carryFromTens  = 0;
+    let step1Done = false;
+    let step2Done = false;
+    let step3Done = false;
+
+    function clearHighlights(){
+      [
+        ...mCells, ...hCells, ...tCells, ...uCells,
+        mR, hR, tR, uR,
+        carryM, carryH, carryT, carryU
+      ].forEach(el => el.classList.remove('highlight'));
+    }
+
+    function clearAllCells(){
+      [carryM, carryH, carryT, carryU,
+       mR, hR, tR, uR].forEach(el => el.textContent = '');
+      for (let i=0;i<4;i++){
+        mCells[i].textContent = '';
+        hCells[i].textContent = '';
+        tCells[i].textContent = '';
+        uCells[i].textContent = '';
+        signCells[i].textContent = '';
+      }
+    }
+
+    function loadNumbers(){
+      numbers = [];
+      for (let i=0;i<4;i++){
+        const valStr = inputs[i].value;
+        if (valStr !== '' && valStr !== null){
+          let v = parseInt(valStr, 10);
+          if (!isNaN(v)){
+            if (v < 0) v = 0;
+            if (v > 999) v = 999;
+            inputs[i].value = v;
+            numbers.push({value:v, index:i});
+          }
+        }
+      }
+      if (numbers.length < 2){
+        msg.innerHTML = '<span class="warning">Inserisci almeno due numeri.</span>';
+        return false;
+      }
+      return true;
+    }
+
+    function setupColumns(){
+      if (!loadNumbers()) return false;
+
+      const total = numbers.reduce((sum, obj) => sum + obj.value, 0);
+      const parts = numbers.map(n => n.value);
+      horizontalSum.textContent = parts.join(' + ') + ' = ?';
+
+      clearAllCells();
+      clearHighlights();
+      msg.textContent = '';
+      carryFromUnits = 0;
+      carryFromTens  = 0;
+      step1Done = false;
+      step2Done = false;
+      step3Done = false;
+
+      digitsM = [];
+      digitsH = [];
+      digitsT = [];
+      digitsU = [];
+
+      numbers.forEach((obj, position) => {
+        const v = obj.value;
+        const m = Math.floor(v / 1000);                // sempre 0 per 0-999, ma pronto
+        const h = Math.floor((v % 1000) / 100);
+        const t = Math.floor((v % 100) / 10);
+        const u = v % 10;
+
+        digitsM.push(m);
+        digitsH.push(h);
+        digitsT.push(t);
+        digitsU.push(u);
+
+        mCells[position].textContent = m || '';
+        hCells[position].textContent = h || '';
+        tCells[position].textContent = t || '';
+        uCells[position].textContent = u;
+      });
+
+      // segno + sull’ULTIMO addendo
+      for (let i=0;i<4;i++){
+        signCells[i].textContent = '';
+      }
+      const lastIndex = numbers.length - 1;
+      signCells[lastIndex].textContent = '+';
+
+      return true;
+    }
+
+    function doShowColumnOnly(){
+      if (!setupColumns()) return;
+      msg.textContent = '';
+    }
+
+    function doStep1(){
+      if (!setupColumns()) return;
+
+      const sumUnits = digitsU.reduce((s,v)=>s+v,0);
+      carryFromUnits = Math.floor(sumUnits / 10);
+      const unitsDigit = sumUnits % 10;
+
+      clearHighlights();
+
+      numbers.forEach((obj, pos) => {
+        uCells[pos].classList.add('highlight');
+      });
+      uR.classList.add('highlight');
+
+      uR.textContent = unitsDigit;
+
+      if (carryFromUnits > 0){
+        carryT.textContent = carryFromUnits;
+        carryT.classList.add('highlight');
+        msg.textContent =
+          `${digitsU.join(' + ')} = ${sumUnits}. Scrivo ${unitsDigit} nelle unità e porto ${carryFromUnits} sopra le decine.`;
+      } else {
+        msg.textContent =
+          `${digitsU.join(' + ')} = ${sumUnits}. Scrivo ${unitsDigit} nelle unità e non porto niente.`;
+      }
+
+      step1Done = true;
+    }
+
+    function doStep2(){
+      if (!step1Done){
+        doStep1();
+        if (!step1Done) return;
+      }
+
+      const sumTensRaw = digitsT.reduce((s,v)=>s+v,0) + carryFromUnits;
+      carryFromTens = Math.floor(sumTensRaw / 10);
+      const tensDigit = sumTensRaw % 10;
+
+      const total = numbers.reduce((sum, obj) => sum + obj.value, 0);
+      const tDigit = Math.floor((total % 100) / 10);
+      const uDigit = total % 10;
+
+      clearHighlights();
+
+      numbers.forEach((obj,pos)=>{
+        tCells[pos].classList.add('highlight');
+      });
+      tR.classList.add('highlight');
+      uR.classList.add('highlight');
+
+      tR.textContent = tDigit || '';
+      uR.textContent = uDigit;
+
+      if (carryFromTens > 0){
+        carryH.textContent = carryFromTens;
+        carryH.classList.add('highlight');
+        msg.textContent =
+          `${digitsT.join(' + ')} + ${carryFromUnits} (di riporto) = ${sumTensRaw}. ` +
+          `Scrivo ${tensDigit} nelle decine e porto ${carryFromTens} sulle centinaia.`;
+      } else {
+        msg.textContent =
+          `${digitsT.join(' + ')} + ${carryFromUnits} (di riporto) = ${sumTensRaw}. ` +
+          `Scrivo ${tensDigit} nelle decine e non porto niente.`;
+      }
+
+      step2Done = true;
+    }
+
+    function doStep3(){
+  if (!step2Done){
+    doStep2();
+    if (!step2Done) return;
+  }
+
+  // somma delle centinaia + riporto dalle decine
+  const sumHundredsRaw = digitsH.reduce((s,v)=>s+v,0) + carryFromTens;
+  const carryToThousands = Math.floor(sumHundredsRaw / 10);
+  const hundredsDigit = sumHundredsRaw % 10;
+
+  // calcolo il totale per avere tutte le cifre del risultato
+  const total = numbers.reduce((sum, obj) => sum + obj.value, 0);
+  const mDigit = Math.floor(total / 1000);              // migliaia
+  const hDigit = Math.floor((total % 1000) / 100);      // centinaia
+  const tDigit = Math.floor((total % 100) / 10);        // decine
+  const uDigit = total % 10;                            // unità
+
+  clearHighlights();
+
+  // evidenzio le centinaia usate nel calcolo
+  numbers.forEach((obj,pos)=>{
+    if (digitsH[pos] > 0) hCells[pos].classList.add('highlight');
+  });
+  hR.classList.add('highlight');
+  tR.classList.add('highlight');
+  uR.classList.add('highlight');
+
+  // 👉 VISUALIZZAZIONE RISULTATO:
+  // se ci sono le migliaia, mostro anche gli 0 "interni" (es. 1012 -> 1 0 1 2)
+  if (mDigit > 0){
+    mR.textContent = mDigit;
+    hR.textContent = hDigit;   // può essere anche 0, ma lo mostro
+    tR.textContent = tDigit;   // idem
+  } else {
+    // nessuna migliaia: tolgo solo gli zeri iniziali a sinistra
+    mR.textContent = '';
+    hR.textContent = hDigit || '';
+    tR.textContent = tDigit || '';
+  }
+  uR.textContent = uDigit;
+
+  // gestisco il nuovo riporto verso le migliaia
+  if (carryToThousands > 0){
+    carryM.textContent = carryToThousands;
+    carryM.classList.add('highlight');
+    msg.textContent =
+      `${digitsH.join(' + ')} + ${carryFromTens} (di riporto) = ${sumHundredsRaw}. ` +
+      `Scrivo ${hundredsDigit} nelle centinaia e porto ${carryToThousands} nelle migliaia.`;
+  } else {
+    msg.textContent =
+      `${digitsH.join(' + ')} + ${carryFromTens} (di riporto) = ${sumHundredsRaw}. ` +
+      `Scrivo ${hundredsDigit} nelle centinaia e non porto niente.`;
+  }
+
+  step3Done = true;
+}
+
+
+    function doStep4(){
+      if (!step3Done){
+        doStep3();
+        if (!step3Done) return;
+      }
+
+      const total = numbers.reduce((sum, obj) => sum + obj.value, 0);
+
+      // passo 4: pulisco i riporti e faccio leggere il numero
+      clearHighlights();
+      carryM.textContent = '';
+      carryH.textContent = '';
+      carryT.textContent = '';
+      carryU.textContent = '';
+
+      mR.classList.add('highlight');
+      hR.classList.add('highlight');
+      tR.classList.add('highlight');
+      uR.classList.add('highlight');
+
+      horizontalSum.textContent =
+        numbers.map(n=>n.value).join(' + ') + ' = ' + total;
+
+      msg.textContent =
+        `Tolgo i riporti: leggiamo il numero formato dalle cifre verdi. Il risultato finale è ${total}.`;
+    }
+
+    function randomSum(){
+      let count = 2 + Math.floor(Math.random()*3); // 2..4
+      let vals;
+      do {
+        vals = [];
+        for (let i=0;i<count;i++){
+          vals.push(Math.floor(Math.random()*1000)); // 0..999
+        }
+      } while (vals.reduce((s,v)=>s+v,0) > 9999);   // margine di sicurezza
+
+      for (let i=0;i<4;i++){
+        if (i < count){
+          inputs[i].value = vals[i];
+        } else {
+          inputs[i].value = '';
+        }
+      }
+      msg.textContent = '';
+      clearAllCells();
+      clearHighlights();
+      step1Done = false;
+      step2Done = false;
+      step3Done = false;
+      horizontalSum.textContent = '?';
+    }
+
+    randomBtn.addEventListener('click', randomSum);
+    showColBtn.addEventListener('click', doShowColumnOnly);
+    step1Btn.addEventListener('click', doStep1);
+    step2Btn.addEventListener('click', doStep2);
+    step3Btn.addEventListener('click', doStep3);
+    step4Btn.addEventListener('click', doStep4);
+
+    // prima inizializzazione
+    (function init(){
+      msg.textContent = '';
+      setupColumns();
+    })();
+  </script>
+</body>
+</html>
